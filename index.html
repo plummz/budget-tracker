@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault - Premium Budget Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+
+    <!-- Background decoration -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="glass-card login-card">
+            <div class="logo">
+                <i class="fa-solid fa-vault"></i>
+                <h2>Vault</h2>
+                <p>Secure Finance Tracker</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" placeholder="Username" required autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+                    <i class="fa-solid fa-eye" id="toggle-password"></i>
+                </div>
+                <button type="submit" class="btn-primary">Secure Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="app-screen" class="screen hidden">
+        
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-card">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-vault"></i>
+                <h2>Vault</h2>
+            </div>
+            
+            <div class="user-profile-mini">
+                <div class="avatar-container">
+                    <img src="default-avatar.png" id="nav-avatar" alt="User">
+                    <div class="avatar-ring"></div>
+                </div>
+                <div class="user-info">
+                    <h3 id="nav-user-name">User</h3>
+                    <p>Premium Member</p>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</li>
+                <li data-target="transactions"><i class="fa-solid fa-list-ul"></i> Transactions</li>
+                <li data-target="add-expense"><i class="fa-solid fa-plus-circle"></i> Add Expense</li>
+                <li data-target="gallery"><i class="fa-solid fa-images"></i> Receipts Gallery</li>
+                <li data-target="profile"><i class="fa-solid fa-user-gear"></i> Profile Settings</li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn-secondary"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Mobile Header -->
+            <div class="mobile-header">
+                <button id="mobile-menu-toggle" class="btn-icon"><i class="fa-solid fa-bars"></i></button>
+                <h2>Vault</h2>
+            </div>
+            
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view active">
+                <header class="view-header">
+                    <div>
+                        <h1>Financial Overview</h1>
+                        <p class="subtitle">Your wealth at a glance</p>
+                    </div>
+                    <div class="date-filter">
+                        <select id="dashboard-filter">
+                            <option value="this-week">This Week</option>
+                            <option value="this-month" selected>This Month</option>
+                            <option value="all-time">All Time</option>
+                        </select>
+                    </div>
+                </header>
+
+                <div class="kpi-cards">
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-icon balance"><i class="fa-solid fa-wallet"></i></div>
+                        <div class="kpi-details">
+                            <h3>Remaining Balance</h3>
+                            <h2 id="kpi-balance">₱0.00</h2>
+                            <p class="trend" id="kpi-budget-status">vs Budget Goal</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-icon income"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        <div class="kpi-details">
+                            <h3>Total Income</h3>
+                            <h2 id="kpi-income">₱0.00</h2>
+                            <p>Salary + Earnings − Deductions</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-card">
+                        <div class="kpi-icon expense"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                        <div class="kpi-details">
+                            <h3>Total Expenses</h3>
+                            <h2 id="kpi-expenses">₱0.00</h2>
+                            <p id="kpi-avg-daily">Avg: ₱0/day</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card glass-card">
+                        <div class="chart-header">
+                            <h3>Weekly Spending (3D)</h3>
+                        </div>
+                        <!-- We will use a custom CSS 3D chart here for maximum wow factor -->
+                        <div id="weekly-3d-chart-container" class="css-3d-chart">
+                            <!-- JS will populate the 3D bars -->
+                        </div>
+                    </div>
+                    <div class="chart-card glass-card">
+                        <div class="chart-header">
+                            <h3>Expenses by Category</h3>
+                        </div>
+                        <div id="category-chart" style="width: 100%; height: 300px;"></div>
+                    </div>
+                </div>
+                
+                <div class="recent-transactions-preview glass-card">
+                    <div class="section-header">
+                        <h3>Recent Transactions</h3>
+                        <button class="btn-text" onclick="document.querySelector('[data-target=\'transactions\']').click()">View All</button>
+                    </div>
+                    <div class="transaction-list" id="dashboard-tx-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions View -->
+            <section id="transactions-view" class="view hidden">
+                <header class="view-header">
+                    <div>
+                        <h1>Transaction History</h1>
+                        <p class="subtitle">Detailed ledger of your finances</p>
+                    </div>
+                </header>
+                
+                <div class="glass-card full-height-card">
+                    <div class="filters-row">
+                        <input type="text" id="tx-search" placeholder="Search notes...">
+                        <select id="tx-category-filter">
+                            <option value="all">All Categories</option>
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <select id="tx-time-filter">
+                            <option value="all">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Notes</th>
+                                    <th>Receipt</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tx-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Expense View -->
+            <section id="add-expense-view" class="view hidden">
+                <header class="view-header">
+                    <div>
+                        <h1>Add New Expense</h1>
+                        <p class="subtitle">Track a new transaction</p>
+                    </div>
+                </header>
+                
+                <div class="form-container glass-card">
+                    <form id="add-expense-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="exp-amount">Amount (₱)</label>
+                                <input type="number" id="exp-amount" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="exp-date">Date</label>
+                                <input type="date" id="exp-date" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="exp-category">Category</label>
+                            <select id="exp-category" required>
+                                <option value="" disabled selected>Select a category</option>
+                                <option value="Food">Food & Dining</option>
+                                <option value="Transport">Transportation</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Utilities">Bills & Utilities</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="exp-notes">Notes / Description</label>
+                            <input type="text" id="exp-notes" placeholder="What was this for?" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Receipt Image (Optional)</label>
+                            <div class="file-upload-wrapper" id="receipt-upload-wrapper">
+                                <input type="file" id="exp-receipt" accept="image/*">
+                                <div class="upload-content">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    <p>Click or drag image here</p>
+                                    <span class="file-info">Auto-compressed on upload</span>
+                                </div>
+                                <div class="image-preview" id="receipt-preview-container" style="display:none;">
+                                    <img id="receipt-preview" src="" alt="Receipt Preview">
+                                    <button type="button" class="btn-icon remove-img" id="remove-receipt"><i class="fa-solid fa-times"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div class="enhancement-tools" id="enhancement-tools" style="display:none;">
+                                <h4>Enhance Receipt</h4>
+                                <div class="slider-group">
+                                    <label>Brightness</label>
+                                    <input type="range" id="enhance-brightness" min="50" max="150" value="100">
+                                </div>
+                                <div class="slider-group">
+                                    <label>Contrast</label>
+                                    <input type="range" id="enhance-contrast" min="50" max="150" value="100">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Save Expense</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Gallery View -->
+            <section id="gallery-view" class="view hidden">
+                <header class="view-header">
+                    <div>
+                        <h1>Receipts Gallery</h1>
+                        <p class="subtitle">Your stored transaction receipts</p>
+                    </div>
+                </header>
+                
+                <div class="gallery-grid" id="receipts-gallery">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <!-- Image Modal -->
+                <div id="image-modal" class="modal">
+                    <span class="close-modal">&times;</span>
+                    <img class="modal-content" id="modal-img">
+                    <div id="modal-caption"></div>
+                </div>
+            </section>
+            
+            <!-- Overlay for mobile sidebar -->
+            <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+            <!-- Profile View -->
+            <section id="profile-view" class="view hidden">
+                <header class="view-header">
+                    <div>
+                        <h1>Profile Settings</h1>
+                        <p class="subtitle">Manage your account and goals</p>
+                    </div>
+                </header>
+                
+                <div class="profile-container glass-card">
+                    <form id="profile-form">
+                        <div class="profile-header">
+                            <div class="profile-avatar-upload">
+                                <img src="default-avatar.png" id="profile-avatar-preview" alt="Avatar">
+                                <label for="profile-avatar" class="upload-btn"><i class="fa-solid fa-camera"></i></label>
+                                <input type="file" id="profile-avatar" accept="image/*" style="display:none;">
+                            </div>
+                            <div class="profile-name-input">
+                                <label for="prof-name">Full Name</label>
+                                <input type="text" id="prof-name" placeholder="John Doe" required>
+                            </div>
+                        </div>
+                        
+                        <h3 class="section-title">Income & Goals</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="prof-salary">Monthly Salary (₱)</label>
+                                <input type="number" id="prof-salary" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="prof-extra">Extra Earnings (₱)</label>
+                                <input type="number" id="prof-extra" step="0.01" min="0" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-deductions">Monthly Deductions (₱)</label>
+                            <input type="number" id="prof-deductions" step="0.01" min="0" value="0">
+                            <small>SSS, PhilHealth, Pag-IBIG, taxes, and other monthly deductions.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-budget">Monthly Budget Goal (₱)</label>
+                            <input type="number" id="prof-budget" step="0.01" min="0" required>
+                            <small>Try to keep your total monthly expenses below this amount.</small>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
